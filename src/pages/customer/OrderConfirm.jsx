@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { dummyOrders, dummyCustomer } from '../../services/api';
 import { MapPin, Truck, ArrowLeft, CheckCircle } from 'lucide-react';
 
 const OrderConfirm = () => {
   const { orderId } = useParams();
   const navigate = useNavigate();
-  const order = dummyOrders.find(o => o.id === orderId);
+  
+  // TODO: Fetch order from API
+  const order = null;
   
   const [shippingMethod, setShippingMethod] = useState('');
   const [selectedAddress, setSelectedAddress] = useState('');
   const [newAddress, setNewAddress] = useState({
-    recipient: dummyCustomer.name,
-    phone: dummyCustomer.phone,
+    recipient: '',
+    phone: '',
     address: '',
     district: '',
     city: 'Bandar Lampung',

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { dummyOrders, ORDER_STATUS } from '../../services/api';
+import { ORDER_STATUS } from '../../services/api';
 import { Package, Clock, CheckCircle, Truck, MapPin, Phone } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -7,8 +7,8 @@ const MyOrders = () => {
   const navigate = useNavigate();
   const [filter, setFilter] = useState('all');
   
-  // Filter orders by customer (dummy: ambil semua order)
-  const myOrders = dummyOrders;
+  // TODO: Fetch from API - For now empty array
+  const myOrders = [];
   
   const filteredOrders = myOrders.filter(order => {
     if (filter === 'all') return true;
