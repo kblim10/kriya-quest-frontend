@@ -8,27 +8,29 @@ const iconMap = {
   Users: Users,
 };
 
-const StatCard = ({ title, value, change, icon }) => {
+const StatCard = ({ title, value, change, icon, color }) => {
   const IconComponent = iconMap[icon] || Package;
-  const isPositive = change.startsWith('+');
+  const isPositive = change && typeof change === 'string' ? change.startsWith('+') : false;
 
   return (
-    <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+    <div className={`${color || 'bg-white'} p-6 rounded-xl border border-gray-200 shadow-sm`}>
       <div className="flex justify-between items-start">
         <div>
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <h3 className="text-2xl font-bold text-gray-900 mt-2">{value}</h3>
+          <p className="text-sm font-medium text-white/80">{title}</p>
+          <h3 className="text-3xl font-bold text-white mt-2">{value}</h3>
         </div>
-        <div className="p-3 bg-primary/10 rounded-lg">
-          <IconComponent className="text-primary" size={24} />
+        <div className="text-4xl">
+          {typeof icon === 'string' && !iconMap[icon] ? icon : <IconComponent className="text-white" size={28} />}
         </div>
       </div>
-      <div className="mt-4 flex items-center text-sm">
-        <span className={`font-medium ${isPositive ? 'text-green-600' : 'text-gray-600'}`}>
-          {change}
-        </span>
-        <span className="text-gray-500 ml-2">dari bulan lalu</span>
-      </div>
+      {change && (
+        <div className="mt-4 flex items-center text-sm">
+          <span className={`font-medium ${isPositive ? 'text-green-200' : 'text-white/70'}`}>
+            {change}
+          </span>
+          <span className="text-white/60 ml-2">dari bulan lalu</span>
+        </div>
+      )}
     </div>
   );
 };
