@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
-import { dummyCustomer } from '../../services/api';
 import { User, Mail, Phone, MapPin, Edit2, Trash2, Plus, Save } from 'lucide-react';
 
 const Profile = () => {
-  const [profile, setProfile] = useState(dummyCustomer);
+  const [profile, setProfile] = useState({ name: '', email: '', phone: '', gameUsername: '' });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [editedProfile, setEditedProfile] = useState({ ...dummyCustomer });
-  const [addresses, setAddresses] = useState(dummyCustomer.addresses);
+  const [editedProfile, setEditedProfile] = useState({ ...profile });
+  const [addresses, setAddresses] = useState([]);
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [newAddress, setNewAddress] = useState({
     label: '',
-    recipient: dummyCustomer.name,
-    phone: dummyCustomer.phone,
+    recipient: '',
+    phone: '',
     address: '',
     district: '',
     city: 'Bandar Lampung',

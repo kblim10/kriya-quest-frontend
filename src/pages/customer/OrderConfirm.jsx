@@ -32,7 +32,7 @@ const OrderConfirm = () => {
     // Simulasi konfirmasi
     const addressData = selectedAddress === 'new' 
       ? newAddress 
-      : dummyCustomer.addresses.find(a => a.id === selectedAddress);
+      : null; // TODO: Get from addresses
     
     alert(
       `✅ Konfirmasi Pengiriman Berhasil!\n\n` +
@@ -145,7 +145,8 @@ const OrderConfirm = () => {
             <h3 className="font-bold text-gray-900 mb-4">Alamat Pengiriman</h3>
             
             <div className="space-y-3 mb-4">
-              {dummyCustomer.addresses.map(addr => (
+              {/* TODO: Load addresses from API */}
+              {[].map(addr => (
                 <label 
                   key={addr.id}
                   className={`flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer transition-all ${
