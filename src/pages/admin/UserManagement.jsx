@@ -16,24 +16,27 @@ const UserManagement = () => {
     try {
       setLoading(true);
       const response = await api.get('/admin/users');
-      setUsers(response.data.data || []);
+      const userData = response.data.data;
+      // Ensure users is always an array
+      setUsers(Array.isArray(userData) ? userData : []);
     } catch (error) {
       console.error('Error fetching users:', error);
       alert('Gagal memuat data users');
+      setUsers([]); // Set empty array on error
     } finally {
       setLoading(false);
     }
   };
 
-  const filteredUsers = users.filter(user => {
+  const filteredUsers = Array.isArray(users) ? users.filter(user => {
     const matchSearch = 
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase());
+      user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email?.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchRole = filterRole === 'all' || user.role === filterRole;
     
     return matchSearch && matchRole;
-  });
+  }) : [];
 
   const getRoleIcon = (role) => {
     switch (role) {
@@ -78,7 +81,7 @@ const UserManagement = () => {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500 mb-1">Total Users</p>
-              <p className="text-2xl font-bold text-gray-900">{users.length}</p>
+              <p className="text-2xl font-bold text-gray-900">{Array.isArray(users) ? users.length : 0}</p>
             </div>
             <Users className="text-gray-400" size={32} />
           </div>
@@ -89,7 +92,7 @@ const UserManagement = () => {
             <div>
               <p className="text-sm text-gray-500 mb-1">Admins</p>
               <p className="text-2xl font-bold text-gray-900">
-                {users.filter(u => u.role === 'admin').length}
+                {Array.isArray(users) ? users.filter(u => u.role === 'admin').length : 0}
               </p>
             </div>
             <Shield className="text-red-500" size={32} />
@@ -101,7 +104,7 @@ const UserManagement = () => {
             <div>
               <p className="text-sm text-gray-500 mb-1">Craftsmen</p>
               <p className="text-2xl font-bold text-gray-900">
-                {users.filter(u => u.role === 'craftsman').length}
+                {Array.isArray(users) ? users.filter(u => u.role === 'craftsman').length : 0}
               </p>
             </div>
             <Hammer className="text-green-500" size={32} />
@@ -113,7 +116,7 @@ const UserManagement = () => {
             <div>
               <p className="text-sm text-gray-500 mb-1">Customers</p>
               <p className="text-2xl font-bold text-gray-900">
-                {users.filter(u => u.role === 'customer').length}
+                {Array.isArray(users) ? users.filter(u => u.role === 'customer').length : 0}
               </p>
             </div>
             <UserCheck className="text-blue-500" size={32} />
@@ -220,7 +223,7 @@ const UserManagement = () => {
 
       {/* Results Info */}
       <div className="mt-4 text-sm text-gray-600 text-center">
-        Showing {filteredUsers.length} of {users.length} users
+        Showing {filteredUsers.length} of {Array.isArray(users) ? users.length : 0} users
       </div>
     </div>
   );
