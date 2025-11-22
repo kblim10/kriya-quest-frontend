@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
-import StatCard from '../components/StatCard';
+import api from '../../services/api';
+import StatCard from '../../components/StatCard';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
