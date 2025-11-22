@@ -49,20 +49,27 @@ const Sidebar = () => {
   return (
     <div className="h-screen w-64 bg-white border-r border-gray-200 flex flex-col fixed left-0 top-0">
       <div className="p-6 border-b border-gray-200">
+        {/* Logo and Title - Centered */}
         <div className="flex items-center gap-3 mb-4">
-          <img src="/logo.png" alt="Kriya Quest" className="w-12 h-12 rounded-full object-cover flex-shrink-0" />
-          <div className="flex-1">
-            <h1 className="text-xl font-bold text-primary leading-tight">Kriya-Quest</h1>
-            <p className="text-xs text-gray-500 leading-tight mt-0.5">
+          <img 
+            src="/logo.png" 
+            alt="Kriya Quest" 
+            className="w-12 h-12 rounded-full object-cover flex-shrink-0" 
+          />
+          <div>
+            <h1 className="text-xl font-bold text-primary m-0 leading-none">Kriya-Quest</h1>
+            <p className="text-xs text-gray-500 m-0 leading-none mt-1">
               {roleLabels[userRole] || 'Dashboard'}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2.5 text-sm">
+        
+        {/* User Info - Centered */}
+        <div className="flex items-center gap-3 text-sm">
           <div className="w-9 h-9 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0">
-            <span className="text-primary font-bold text-base">{userName.charAt(0).toUpperCase()}</span>
+            <span className="text-primary font-bold text-base leading-none">{userName.charAt(0).toUpperCase()}</span>
           </div>
-          <span className="font-medium text-gray-700 truncate">{userName}</span>
+          <span className="font-medium text-gray-700 truncate leading-none">{userName}</span>
         </div>
       </div>
 
