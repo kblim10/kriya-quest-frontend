@@ -34,11 +34,18 @@ export const initializeSocket = () => {
     console.log('✅ Socket connected:', socket.id);
     
     // Join user-specific room and role room
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    if (user._id) {
-      socket.emit('join', user._id);
-      socket.emit('join_role', user.role);
-      console.log(`👤 Joined rooms: user_${user._id}, role_${user.role}`);
+    try {
+      const userStr = localStorage.getItem('user');
+      if (userStr) {
+        const user = JSON.parse(userStr);
+        if (user && user._id && user.role) {
+          socket.emit('join', user._id);
+          socket.emit('join_role', user.role);
+          console.log(`👤 Joined rooms: user_${user._id}, role_${user.role}`);
+        }
+      }
+    } catch (err) {
+      console.error('Error joining socket rooms:', err);
     }
   });
 

@@ -13,8 +13,29 @@ const AdminDashboard = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    // Check if user is authenticated
+    const token = localStorage.getItem('token');
+    const user = localStorage.getItem('user');
+    
+    if (!token || !user) {
+      navigate('/login');
+      return;
+    }
+
+    try {
+      const parsedUser = JSON.parse(user);
+      if (parsedUser.role !== 'admin') {
+        navigate('/login');
+        return;
+      }
+    } catch (err) {
+      console.error('Error parsing user data:', err);
+      navigate('/login');
+      return;
+    }
+
     fetchStats();
-  }, []);
+  }, [navigate]);
 
   const fetchStats = async () => {
     try {
