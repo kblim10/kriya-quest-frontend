@@ -6,7 +6,6 @@ const Login = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('customer'); // default customer
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -44,7 +43,7 @@ const Login = () => {
       <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md border border-gray-100">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-primary mb-2">Kriya-Quest</h1>
-          <p className="text-gray-500">Masuk ke Dashboard Perajin</p>
+          <p className="text-gray-500">Masuk ke Dashboard</p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-6">
@@ -53,34 +52,6 @@ const Login = () => {
               {error}
             </div>
           )}
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Login Sebagai</label>
-            <div className="flex gap-4">
-              <label className={`flex items-center flex-1 p-3 border-2 rounded-lg cursor-pointer transition-all ${role === 'customer' ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'}`}>
-                <input
-                  type="radio"
-                  name="role"
-                  value="customer"
-                  checked={role === 'customer'}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="mr-2"
-                />
-                <span className="font-medium text-gray-700">Pembeli</span>
-              </label>
-              <label className={`flex items-center flex-1 p-3 border-2 rounded-lg cursor-pointer transition-all ${role === 'craftsman' ? 'border-primary bg-primary/5' : 'border-gray-200 hover:border-gray-300'}`}>
-                <input
-                  type="radio"
-                  name="role"
-                  value="craftsman"
-                  checked={role === 'craftsman'}
-                  onChange={(e) => setRole(e.target.value)}
-                  className="mr-2"
-                />
-                <span className="font-medium text-gray-700">Perajin</span>
-              </label>
-            </div>
-          </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
@@ -111,12 +82,13 @@ const Login = () => {
             disabled={loading}
             className="w-full bg-primary text-white py-3 rounded-lg font-bold hover:bg-yellow-600 transition-colors shadow-md hover:shadow-lg disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            {loading ? 'Memproses...' : `Masuk sebagai ${role === 'customer' ? 'Pembeli' : 'Perajin'}`}
+            {loading ? 'Memproses...' : 'Masuk'}
           </button>
         </form>
 
         <div className="mt-6 text-center text-sm text-gray-500">
-          Belum punya akun? <a href="/register/craftsman" className="text-primary font-medium hover:underline">Daftar sebagai Perajin</a>
+          <p>Dashboard ini khusus untuk Pengrajin dan Admin</p>
+          <p className="mt-2">Pembeli dapat mengakses melalui Game Kriya-Quest</p>
         </div>
       </div>
     </div>
