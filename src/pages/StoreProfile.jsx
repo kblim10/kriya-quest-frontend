@@ -1,17 +1,90 @@
-import React, { useState } from 'react';
-import { dummyStore } from '../services/api';
+import React, { useState, useEffect } from 'react';
+import { authAPI } from '../services/api';
 import { Store, MapPin, Phone, Clock, Edit2, Save, Image, Map } from 'lucide-react';
 
 const StoreProfile = () => {
-  const [store, setStore] = useState(dummyStore);
+  const [store, setStore] = useState({
+    name: '',
+    category: 'Kerajinan Tangan',
+    description: '',
+    phone: '',
+    address: '',
+    district: '',
+    location: { latitude: '', longitude: '' }
+  });
+  const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
-  const [editedStore, setEditedStore] = useState({ ...dummyStore });
+  const [editedStore, setEditedStore] = useState({ ...store });
 
-  const handleSave = () => {
-    setStore(editedStore);
-    setIsEditing(false);
-    alert('✅ Profil toko berhasil diperbarui!');
+  useEffect(() => {
+    fetchProfile();
+  }, []);
+
+  const fetchProfile = async () => {
+    try {
+      setLoading(true);
+      const response = await authAPI.getProfile();
+      const userData = response.data.data;
+      
+      // Extract store data from user profile
+      const storeData = {
+        name: userData.storeName || '',
+        category: 'Kerajinan Tangan',
+        description: userData.storeDescription || '',
+        phone: userData.phone || '',
+        address: userData.realLocation?.address || '',
+        district: userData.realLocation?.district || '',
+        location: {
+          latitude: userData.realLocation?.gpsCoordinates?.[1] || '',
+          longitude: userData.realLocation?.gpsCoordinates?.[0] || ''
+        }
+      };
+      
+      setStore(storeData);
+      setEditedStore(storeData);
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      alert('Gagal memuat profil. Pastikan Anda sudah login.');
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const handleSave = async () => {
+    try {
+      const updateData = {
+        storeName: editedStore.name,
+        storeDescription: editedStore.description,
+        phone: editedStore.phone,
+        realLocation: {
+          address: editedStore.address,
+          district: editedStore.district,
+          gpsCoordinates: editedStore.location.longitude && editedStore.location.latitude
+            ? [parseFloat(editedStore.location.longitude), parseFloat(editedStore.location.latitude)]
+            : undefined
+        }
+      };
+      
+      await authAPI.updateProfile(updateData);
+      setStore(editedStore);
+      setIsEditing(false);
+      alert('✅ Profil toko berhasil diperbarui!');
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      alert(error.response?.data?.message || 'Gagal update profil');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-gray-500">Memuat profil...</p>
+        </div>
+      </div>
+    );
+  }
 
   const operationalHours = [
     { day: 'Senin - Jumat', hours: '09:00 - 17:00' },
@@ -19,7 +92,7 @@ const StoreProfile = () => {
     { day: 'Minggu', hours: 'Tutup' }
   ];
 
-  const gameLocation = 'Jl. Raden Intan No. 45, Tanjung Karang';
+  const gameLocation = store.address || 'Belum diset';
 
   return (
     <div>
@@ -243,8 +316,8 @@ const StoreProfile = () => {
               <label className="block text-sm font-medium text-gray-700 mb-2">Lokasi Game (Nama Jalan) *</label>
               <input
                 type="text"
-                value={gameLocation}
-                onChange={(e) => setNewAddress({...newAddress, address: e.target.value})}
+                value={editedStore.address}
+                onChange={(e) => setEditedStore({...editedStore, address: e.target.value})}
                 placeholder="Contoh: Jl. Raden Intan No. 45, Tanjung Karang"
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
                 required
