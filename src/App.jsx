@@ -9,6 +9,7 @@ import Login from './pages/Login';
 import CraftsmanRegister from './pages/CraftsmanRegister';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import InviteManagement from './pages/admin/InviteManagement';
+import UserManagement from './pages/admin/UserManagement';
 import MyOrders from './pages/customer/MyOrders';
 import OrderConfirm from './pages/customer/OrderConfirm';
 import Profile from './pages/customer/Profile';
@@ -52,6 +53,7 @@ function App() {
       }>
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="invites" element={<InviteManagement />} />
+        <Route path="users" element={<UserManagement />} />
         <Route path="orders" element={<Orders />} />
       </Route>
 
