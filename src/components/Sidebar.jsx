@@ -1,14 +1,21 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Package, ShoppingCart, LogOut, User, HelpCircle, Store } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingCart, LogOut, User, HelpCircle, Store, Mail, Users, Shield } from 'lucide-react';
 
 const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const userRole = localStorage.getItem('userRole') || 'craftsman';
-  const userName = localStorage.getItem('userName') || 'User';
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const userRole = user.role || 'craftsman';
+  const userName = user.name || 'User';
 
   // Menu items based on role
+  const adminMenu = [
+    { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { path: '/admin/invites', label: 'Invite Management', icon: Mail },
+    { path: '/admin/orders', label: 'All Orders', icon: ShoppingCart },
+  ];
+
   const craftsmanMenu = [
     { path: '/craftsman/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/craftsman/products', label: 'Produk', icon: Package },
@@ -22,12 +29,20 @@ const Sidebar = () => {
     { path: '/customer/faq', label: 'Bantuan', icon: HelpCircle },
   ];
 
-  const menuItems = userRole === 'craftsman' ? craftsmanMenu : customerMenu;
+  const menuItems = 
+    userRole === 'admin' ? adminMenu :
+    userRole === 'craftsman' ? craftsmanMenu : 
+    customerMenu;
+
+  const roleLabels = {
+    admin: 'Admin Panel',
+    craftsman: 'Craftsman Dashboard',
+    customer: 'Customer Portal'
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('token');
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('userName');
+    localStorage.removeItem('user');
     navigate('/login');
   };
 
@@ -36,7 +51,7 @@ const Sidebar = () => {
       <div className="p-6 border-b border-gray-200">
         <h1 className="text-2xl font-bold text-primary">Kriya-Quest</h1>
         <p className="text-xs text-gray-500 mt-1">
-          {userRole === 'craftsman' ? 'Craftsman Dashboard' : 'Customer Portal'}
+          {roleLabels[userRole] || 'Dashboard'}
         </p>
         <div className="mt-3 flex items-center gap-2 text-sm">
           <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">

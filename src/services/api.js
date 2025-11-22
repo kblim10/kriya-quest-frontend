@@ -70,6 +70,14 @@ export const ordersAPI = {
 };
 
 // ============================================
+// Payments API
+// ============================================
+export const paymentsAPI = {
+  createPayment: (payload) => api.post('/payments/create', payload),
+  checkStatus: (orderId) => api.get(`/payments/status/${orderId}`),
+};
+
+// ============================================
 // Store API
 // ============================================
 export const storeAPI = {
