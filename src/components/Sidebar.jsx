@@ -49,11 +49,16 @@ const Sidebar = () => {
   return (
     <div className="h-screen w-64 bg-white border-r border-gray-200 flex flex-col fixed left-0 top-0">
       <div className="p-6 border-b border-gray-200">
-        <h1 className="text-2xl font-bold text-primary">Kriya-Quest</h1>
-        <p className="text-xs text-gray-500 mt-1">
-          {roleLabels[userRole] || 'Dashboard'}
-        </p>
-        <div className="mt-3 flex items-center gap-2 text-sm">
+        <div className="flex items-center gap-3 mb-3">
+          <img src="/logo.png" alt="Kriya Quest" className="w-12 h-12 rounded-full object-cover" />
+          <div>
+            <h1 className="text-xl font-bold text-primary">Kriya-Quest</h1>
+            <p className="text-xs text-gray-500">
+              {roleLabels[userRole] || 'Dashboard'}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 text-sm">
           <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
             <span className="text-primary font-bold">{userName.charAt(0).toUpperCase()}</span>
           </div>
