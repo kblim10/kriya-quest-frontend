@@ -87,8 +87,8 @@ const Login = () => {
         </form>
 
         <div className="mt-6 text-center text-sm text-gray-500">
-          <p>Dashboard ini khusus untuk Pengrajin dan Admin</p>
-          <p className="mt-2">Pembeli dapat mengakses melalui Game Kriya-Quest</p>
+          <p>Login untuk akses dashboard</p>
+          <p className="mt-2 text-xs">Pembeli daftar otomatis saat bermain game</p>
         </div>
       </div>
     </div>
