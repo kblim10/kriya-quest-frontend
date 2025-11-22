@@ -13,6 +13,7 @@ const Sidebar = () => {
   const adminMenu = [
     { path: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/admin/invites', label: 'Invite Management', icon: Mail },
+    { path: '/admin/users', label: 'User Management', icon: Users },
     { path: '/admin/orders', label: 'All Orders', icon: ShoppingCart },
   ];
 
@@ -52,7 +53,7 @@ const Sidebar = () => {
         {/* Logo and Title - Centered */}
         <div className="flex items-center gap-3 mb-4">
           <img 
-            src="/logo.png" 
+            src="/logo1.png" 
             alt="Kriya Quest" 
             className="w-12 h-12 rounded-full object-cover flex-shrink-0" 
           />

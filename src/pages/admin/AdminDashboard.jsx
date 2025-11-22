@@ -148,51 +148,6 @@ const AdminDashboard = () => {
           />
         </div>
       </div>
-
-      {/* Quick Actions */}
-      <div className="mb-8">
-        <h2 className="text-xl font-semibold mb-4 text-gray-700">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <button
-            onClick={() => navigate('/admin/invites')}
-            className="group p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all border border-gray-200 hover:border-blue-300 text-left"
-          >
-            <div className="flex items-center gap-4 mb-3">
-              <div className="p-3 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors">
-                <span className="text-3xl">📧</span>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900">Manage Invites</h3>
-            </div>
-            <p className="text-gray-600 text-sm">Generate and manage craftsman invites</p>
-          </button>
-
-          <button
-            onClick={() => navigate('/admin/users')}
-            className="group p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all border border-gray-200 hover:border-green-300 text-left"
-          >
-            <div className="flex items-center gap-4 mb-3">
-              <div className="p-3 bg-green-50 rounded-lg group-hover:bg-green-100 transition-colors">
-                <span className="text-3xl">👥</span>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900">Manage Users</h3>
-            </div>
-            <p className="text-gray-600 text-sm">View and manage all users</p>
-          </button>
-
-          <button
-            onClick={() => navigate('/admin/orders')}
-            className="group p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all border border-gray-200 hover:border-purple-300 text-left"
-          >
-            <div className="flex items-center gap-4 mb-3">
-              <div className="p-3 bg-purple-50 rounded-lg group-hover:bg-purple-100 transition-colors">
-                <span className="text-3xl">📦</span>
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900">View Orders</h3>
-            </div>
-            <p className="text-gray-600 text-sm">Monitor all platform orders</p>
-          </button>
-        </div>
-      </div>
     </div>
   );
 };
