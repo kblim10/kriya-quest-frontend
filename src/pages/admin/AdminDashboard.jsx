@@ -83,100 +83,112 @@ const AdminDashboard = () => {
 
       {/* User Statistics */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold mb-4">User Statistics</h2>
+        <h2 className="text-xl font-semibold mb-4 text-gray-700">User Statistics</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <StatCard
             title="Total Users"
             value={stats.users.total}
             icon="👥"
-            color="bg-blue-500"
+            color="bg-gradient-to-br from-blue-500 to-blue-600"
           />
           <StatCard
             title="Craftsmen"
             value={stats.users.craftsman}
             icon="🛠️"
-            color="bg-green-500"
+            color="bg-gradient-to-br from-green-500 to-green-600"
           />
           <StatCard
             title="Customers"
             value={stats.users.customer}
             icon="🎮"
-            color="bg-purple-500"
+            color="bg-gradient-to-br from-purple-500 to-purple-600"
           />
           <StatCard
             title="Admins"
             value={stats.users.admin}
             icon="👑"
-            color="bg-yellow-500"
+            color="bg-gradient-to-br from-amber-500 to-amber-600"
           />
         </div>
       </div>
 
       {/* Invite Statistics */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold mb-4">Invite Token Statistics</h2>
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
+        <h2 className="text-xl font-semibold mb-4 text-gray-700">Invite Token Statistics</h2>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           <StatCard
             title="Total Invites"
             value={stats.invites.total}
             icon="📧"
-            color="bg-indigo-500"
+            color="bg-gradient-to-br from-indigo-500 to-indigo-600"
           />
           <StatCard
             title="Pending"
             value={stats.invites.pending}
             icon="⏳"
-            color="bg-yellow-500"
+            color="bg-gradient-to-br from-yellow-500 to-yellow-600"
           />
           <StatCard
             title="Used"
             value={stats.invites.used}
             icon="✅"
-            color="bg-green-500"
+            color="bg-gradient-to-br from-emerald-500 to-emerald-600"
           />
           <StatCard
             title="Expired"
             value={stats.invites.expired}
             icon="⏰"
-            color="bg-gray-500"
+            color="bg-gradient-to-br from-gray-400 to-gray-500"
           />
           <StatCard
             title="Revoked"
             value={stats.invites.revoked}
             icon="🚫"
-            color="bg-red-500"
+            color="bg-gradient-to-br from-red-500 to-red-600"
           />
         </div>
       </div>
 
       {/* Quick Actions */}
       <div className="mb-8">
-        <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <h2 className="text-xl font-semibold mb-4 text-gray-700">Quick Actions</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <button
             onClick={() => navigate('/admin/invites')}
-            className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow border-2 border-blue-200 hover:border-blue-400"
+            className="group p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all border border-gray-200 hover:border-blue-300 text-left"
           >
-            <div className="text-4xl mb-2">📧</div>
-            <h3 className="text-lg font-semibold mb-1">Manage Invites</h3>
+            <div className="flex items-center gap-4 mb-3">
+              <div className="p-3 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors">
+                <span className="text-3xl">📧</span>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">Manage Invites</h3>
+            </div>
             <p className="text-gray-600 text-sm">Generate and manage craftsman invites</p>
           </button>
 
           <button
             onClick={() => navigate('/admin/users')}
-            className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow border-2 border-green-200 hover:border-green-400"
+            className="group p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all border border-gray-200 hover:border-green-300 text-left"
           >
-            <div className="text-4xl mb-2">👥</div>
-            <h3 className="text-lg font-semibold mb-1">Manage Users</h3>
+            <div className="flex items-center gap-4 mb-3">
+              <div className="p-3 bg-green-50 rounded-lg group-hover:bg-green-100 transition-colors">
+                <span className="text-3xl">👥</span>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">Manage Users</h3>
+            </div>
             <p className="text-gray-600 text-sm">View and manage all users</p>
           </button>
 
           <button
             onClick={() => navigate('/admin/orders')}
-            className="p-6 bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow border-2 border-purple-200 hover:border-purple-400"
+            className="group p-6 bg-white rounded-xl shadow-sm hover:shadow-lg transition-all border border-gray-200 hover:border-purple-300 text-left"
           >
-            <div className="text-4xl mb-2">📦</div>
-            <h3 className="text-lg font-semibold mb-1">View Orders</h3>
+            <div className="flex items-center gap-4 mb-3">
+              <div className="p-3 bg-purple-50 rounded-lg group-hover:bg-purple-100 transition-colors">
+                <span className="text-3xl">📦</span>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900">View Orders</h3>
+            </div>
             <p className="text-gray-600 text-sm">Monitor all platform orders</p>
           </button>
         </div>
