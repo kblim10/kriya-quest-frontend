@@ -64,6 +64,7 @@ export const productsAPI = {
 // ============================================
 export const ordersAPI = {
   getStoreOrders: (params) => api.get('/orders/store', { params }),
+  getAllOrders: (params) => api.get('/orders', { params }), // Admin endpoint
   getById: (id) => api.get(`/orders/${id}`),
   updateStatus: (id, data) => api.patch(`/orders/${id}/status`, data),
   cancelOrder: (id) => api.patch(`/orders/${id}/cancel`),

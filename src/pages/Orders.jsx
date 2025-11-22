@@ -11,6 +11,16 @@ const Orders = () => {
   const [courierName, setCourierName] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
 
+  // Get user role
+  const getUserRole = () => {
+    try {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      return user.role;
+    } catch {
+      return null;
+    }
+  };
+
   useEffect(() => {
     fetchOrders();
   }, []);
@@ -18,11 +28,21 @@ const Orders = () => {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const response = await ordersAPI.getStoreOrders();
+      const userRole = getUserRole();
+      
+      // Admin uses different endpoint
+      const response = userRole === 'admin' 
+        ? await ordersAPI.getAllOrders()
+        : await ordersAPI.getStoreOrders();
+      
       setOrders(response.data.data || []);
     } catch (error) {
       console.error('Error fetching orders:', error);
-      alert('Gagal memuat pesanan. Pastikan Anda sudah login sebagai craftsman.');
+      const userRole = getUserRole();
+      const errorMsg = userRole === 'admin' 
+        ? 'Gagal memuat pesanan. Coba refresh halaman.'
+        : 'Gagal memuat pesanan. Pastikan Anda sudah login sebagai craftsman.';
+      alert(errorMsg);
     } finally {
       setLoading(false);
     }
