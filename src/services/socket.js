@@ -4,7 +4,15 @@ import { io } from 'socket.io-client';
 let socket = null;
 
 // Get backend URL from environment or fallback
-const SOCKET_URL = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'https://kriya-quest-backend-f2ef5ddc0cc7.herokuapp.com';
+const getSocketURL = () => {
+  const apiUrl = import.meta.env.VITE_API_URL;
+  if (apiUrl) {
+    return apiUrl.replace(/\/api\/?$/, '');
+  }
+  return 'https://kriya-quest-backend-f2ef5ddc0cc7.herokuapp.com';
+};
+
+const SOCKET_URL = getSocketURL();
 
 /**
  * Initialize Socket.IO connection
