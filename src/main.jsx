@@ -1,37 +1,41 @@
-import React, { useEffect } from 'react'
+import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './index.css'
 import { BrowserRouter } from 'react-router-dom'
-import NotificationProvider from './components/Notifications'
-import { connectSocket, disconnectSocket } from './services/socket'
+import { Toaster } from 'react-hot-toast'
+import SocketManager from './components/SocketManager'
 
-function Root() {
-  useEffect(() => {
-    const userJson = localStorage.getItem('user');
-    if (userJson) {
-      try {
-        const user = JSON.parse(userJson);
-        connectSocket(user);
-      } catch (err) {
-        console.error('Failed to parse user for socket join', err);
-      }
-    }
-
-    return () => {
-      disconnectSocket();
-    }
-  }, []);
-
-  return (
-    <React.StrictMode>
-      <BrowserRouter>
-        <NotificationProvider>
-          <App />
-        </NotificationProvider>
-      </BrowserRouter>
-    </React.StrictMode>
-  );
-}
-
-ReactDOM.createRoot(document.getElementById('root')).render(<Root />)
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <Toaster 
+        position="top-right"
+        reverseOrder={false}
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: '#363636',
+            color: '#fff',
+          },
+          success: {
+            duration: 5000,
+            iconTheme: {
+              primary: '#10b981',
+              secondary: '#fff',
+            },
+          },
+          error: {
+            duration: 5000,
+            iconTheme: {
+              primary: '#ef4444',
+              secondary: '#fff',
+            },
+          },
+        }}
+      />
+      <SocketManager />
+      <App />
+    </BrowserRouter>
+  </React.StrictMode>
+)
