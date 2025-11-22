@@ -9,7 +9,9 @@ const SocketManager = () => {
 
     // Order notifications
     onSocketEvent(NotificationEvents.ORDER_CREATED, (data) => {
-      toast.success(`🛍️ ${data.title || 'New Order!'}\n${data.message}`, {
+      const title = data.title || 'New Order!';
+      const message = data.message || '';
+      toast.success(`${title}${message ? ' - ' + message : ''}`, {
         duration: 5000,
         icon: '🔔'
       });
@@ -18,34 +20,44 @@ const SocketManager = () => {
     });
 
     onSocketEvent(NotificationEvents.ORDER_CONFIRMED, (data) => {
-      toast.success(`✅ ${data.title || 'Order Confirmed!'}\n${data.message}`, {
+      const title = data.title || 'Order Confirmed!';
+      const message = data.message || '';
+      toast.success(`${title}${message ? ' - ' + message : ''}`, {
         duration: 5000
       });
       window.dispatchEvent(new CustomEvent('order-confirmed', { detail: data }));
     });
 
     onSocketEvent(NotificationEvents.ORDER_UPDATED, (data) => {
-      toast.info(`📦 ${data.title || 'Order Updated'}\n${data.message}`, {
+      const title = data.title || 'Order Updated';
+      const message = data.message || '';
+      toast.info(`${title}${message ? ' - ' + message : ''}`, {
         duration: 4000
       });
       window.dispatchEvent(new CustomEvent('order-updated', { detail: data }));
     });
 
     onSocketEvent(NotificationEvents.ORDER_COMPLETED, (data) => {
-      toast.success(`🎉 ${data.title || 'Order Completed!'}\n${data.message}`, {
+      const title = data.title || 'Order Completed!';
+      const message = data.message || '';
+      toast.success(`${title}${message ? ' - ' + message : ''}`, {
         duration: 5000
       });
     });
 
     onSocketEvent(NotificationEvents.ORDER_CANCELLED, (data) => {
-      toast.error(`❌ ${data.title || 'Order Cancelled'}\n${data.message}`, {
+      const title = data.title || 'Order Cancelled';
+      const message = data.message || '';
+      toast.error(`${title}${message ? ' - ' + message : ''}`, {
         duration: 4000
       });
     });
 
     // Payment notifications
     onSocketEvent(NotificationEvents.PAYMENT_SUCCESS, (data) => {
-      toast.success(`💳 ${data.title || 'Payment Successful!'}\n${data.message}`, {
+      const title = data.title || 'Payment Successful!';
+      const message = data.message || '';
+      toast.success(`${title}${message ? ' - ' + message : ''}`, {
         duration: 6000,
         icon: '✅'
       });
@@ -53,40 +65,52 @@ const SocketManager = () => {
     });
 
     onSocketEvent(NotificationEvents.PAYMENT_PENDING, (data) => {
-      toast.loading(`⏳ ${data.title || 'Payment Pending'}\n${data.message}`, {
+      const title = data.title || 'Payment Pending';
+      const message = data.message || '';
+      toast.loading(`${title}${message ? ' - ' + message : ''}`, {
         duration: 4000
       });
     });
 
     onSocketEvent(NotificationEvents.PAYMENT_FAILED, (data) => {
-      toast.error(`❌ ${data.title || 'Payment Failed'}\n${data.message}`, {
+      const title = data.title || 'Payment Failed';
+      const message = data.message || '';
+      toast.error(`${title}${message ? ' - ' + message : ''}`, {
         duration: 5000
       });
     });
 
     // Product notifications
     onSocketEvent(NotificationEvents.PRODUCT_APPROVED, (data) => {
-      toast.success(`✅ ${data.title || 'Product Approved!'}\n${data.message}`, {
+      const title = data.title || 'Product Approved!';
+      const message = data.message || '';
+      toast.success(`${title}${message ? ' - ' + message : ''}`, {
         duration: 5000
       });
     });
 
     onSocketEvent(NotificationEvents.PRODUCT_REJECTED, (data) => {
-      toast.error(`❌ ${data.title || 'Product Rejected'}\n${data.message}`, {
+      const title = data.title || 'Product Rejected';
+      const message = data.message || '';
+      toast.error(`${title}${message ? ' - ' + message : ''}`, {
         duration: 5000
       });
     });
 
     // Coin notifications
     onSocketEvent(NotificationEvents.COIN_EARNED, (data) => {
-      toast.success(`🪙 ${data.title || 'Coins Earned!'}\n${data.message}`, {
+      const title = data.title || 'Coins Earned!';
+      const message = data.message || '';
+      toast.success(`${title}${message ? ' - ' + message : ''}`, {
         duration: 4000,
         icon: '💰'
       });
     });
 
     onSocketEvent(NotificationEvents.COIN_SPENT, (data) => {
-      toast(`🪙 ${data.title || 'Coins Spent'}\n${data.message}`, {
+      const title = data.title || 'Coins Spent';
+      const message = data.message || '';
+      toast(`${title}${message ? ' - ' + message : ''}`, {
         duration: 3000,
         icon: '💸'
       });
@@ -94,7 +118,9 @@ const SocketManager = () => {
 
     // Invite notifications
     onSocketEvent(NotificationEvents.INVITE_RECEIVED, (data) => {
-      toast.success(`📧 ${data.title || 'Invite Received!'}\n${data.message}`, {
+      const title = data.title || 'Invite Received!';
+      const message = data.message || '';
+      toast.success(`${title}${message ? ' - ' + message : ''}`, {
         duration: 5000
       });
     });
@@ -103,7 +129,9 @@ const SocketManager = () => {
     onSocketEvent(NotificationEvents.NOTIFICATION, (data) => {
       const toastType = data.type || 'default';
       const toastFn = toast[toastType] || toast;
-      toastFn(`${data.title || 'Notification'}\n${data.message}`, {
+      const title = data.title || 'Notification';
+      const message = data.message || '';
+      toastFn(`${title}${message ? ' - ' + message : ''}`, {
         duration: 4000
       });
     });
