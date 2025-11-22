@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
-import StatCard from '../../components/StatCard';
+import { Users, Shield, Hammer, UserCheck, Mail, Clock, CheckCircle, XCircle, Ban } from 'lucide-react';
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -85,30 +85,45 @@ const AdminDashboard = () => {
       <div className="mb-8">
         <h2 className="text-xl font-semibold mb-4 text-gray-700">User Statistics</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <StatCard
-            title="Total Users"
-            value={stats.users.total}
-            icon="👥"
-            color="bg-gradient-to-br from-blue-500 to-blue-600"
-          />
-          <StatCard
-            title="Craftsmen"
-            value={stats.users.craftsman}
-            icon="🛠️"
-            color="bg-gradient-to-br from-green-500 to-green-600"
-          />
-          <StatCard
-            title="Customers"
-            value={stats.users.customer}
-            icon="🎮"
-            color="bg-gradient-to-br from-purple-500 to-purple-600"
-          />
-          <StatCard
-            title="Admins"
-            value={stats.users.admin}
-            icon="👑"
-            color="bg-gradient-to-br from-amber-500 to-amber-600"
-          />
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Total Users</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.users.total}</p>
+              </div>
+              <Users className="text-gray-400" size={32} />
+            </div>
+          </div>
+          
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Admins</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.users.admin}</p>
+              </div>
+              <Shield className="text-red-500" size={32} />
+            </div>
+          </div>
+          
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Craftsmen</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.users.craftsman}</p>
+              </div>
+              <Hammer className="text-green-500" size={32} />
+            </div>
+          </div>
+          
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Customers</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.users.customer}</p>
+              </div>
+              <UserCheck className="text-blue-500" size={32} />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -116,36 +131,55 @@ const AdminDashboard = () => {
       <div className="mb-8">
         <h2 className="text-xl font-semibold mb-4 text-gray-700">Invite Token Statistics</h2>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <StatCard
-            title="Total Invites"
-            value={stats.invites.total}
-            icon="📧"
-            color="bg-gradient-to-br from-indigo-500 to-indigo-600"
-          />
-          <StatCard
-            title="Pending"
-            value={stats.invites.pending}
-            icon="⏳"
-            color="bg-gradient-to-br from-yellow-500 to-yellow-600"
-          />
-          <StatCard
-            title="Used"
-            value={stats.invites.used}
-            icon="✅"
-            color="bg-gradient-to-br from-emerald-500 to-emerald-600"
-          />
-          <StatCard
-            title="Expired"
-            value={stats.invites.expired}
-            icon="⏰"
-            color="bg-gradient-to-br from-gray-400 to-gray-500"
-          />
-          <StatCard
-            title="Revoked"
-            value={stats.invites.revoked}
-            icon="🚫"
-            color="bg-gradient-to-br from-red-500 to-red-600"
-          />
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Total Invites</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.invites.total}</p>
+              </div>
+              <Mail className="text-indigo-500" size={32} />
+            </div>
+          </div>
+          
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Pending</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.invites.pending}</p>
+              </div>
+              <Clock className="text-yellow-500" size={32} />
+            </div>
+          </div>
+          
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Used</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.invites.used}</p>
+              </div>
+              <CheckCircle className="text-green-500" size={32} />
+            </div>
+          </div>
+          
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Expired</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.invites.expired}</p>
+              </div>
+              <XCircle className="text-gray-400" size={32} />
+            </div>
+          </div>
+          
+          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-gray-500 mb-1">Revoked</p>
+                <p className="text-2xl font-bold text-gray-900">{stats.invites.revoked}</p>
+              </div>
+              <Ban className="text-red-500" size={32} />
+            </div>
+          </div>
         </div>
       </div>
     </div>
