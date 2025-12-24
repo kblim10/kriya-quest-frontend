@@ -10,11 +10,14 @@ const StoreProfile = () => {
     phone: '',
     address: '',
     district: '',
-    location: { latitude: '', longitude: '' }
+    location: { latitude: '', longitude: '' },
+    logo: ''
   });
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [editedStore, setEditedStore] = useState({ ...store });
+  const [logoFile, setLogoFile] = useState(null);
+  const [logoPreview, setLogoPreview] = useState(null);
 
   useEffect(() => {
     fetchProfile();
@@ -37,7 +40,8 @@ const StoreProfile = () => {
         location: {
           latitude: userData.realLocation?.gpsCoordinates?.[1] || '',
           longitude: userData.realLocation?.gpsCoordinates?.[0] || ''
-        }
+        },
+        logo: userData.profilePicture || ''
       };
       
       setStore(storeData);
@@ -50,25 +54,43 @@ const StoreProfile = () => {
     }
   };
 
+  const handleLogoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setLogoFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogoPreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSave = async () => {
     try {
-      const updateData = {
-        storeName: editedStore.name,
-        storeDescription: editedStore.description,
-        phone: editedStore.phone,
-        realLocation: {
-          address: editedStore.address,
-          district: editedStore.district,
-          gpsCoordinates: editedStore.location.longitude && editedStore.location.latitude
-            ? [parseFloat(editedStore.location.longitude), parseFloat(editedStore.location.latitude)]
-            : undefined
-        }
-      };
+      const formData = new FormData();
+      formData.append('storeName', editedStore.name);
+      formData.append('storeDescription', editedStore.description);
+      formData.append('phone', editedStore.phone);
+      formData.append('realLocation[address]', editedStore.address);
+      formData.append('realLocation[district]', editedStore.district);
       
-      await authAPI.updateProfile(updateData);
+      if (editedStore.location.longitude && editedStore.location.latitude) {
+        formData.append('realLocation[gpsCoordinates][0]', parseFloat(editedStore.location.longitude));
+        formData.append('realLocation[gpsCoordinates][1]', parseFloat(editedStore.location.latitude));
+      }
+      
+      if (logoFile) {
+        formData.append('profilePicture', logoFile);
+      }
+      
+      await authAPI.updateProfile(formData);
       setStore(editedStore);
       setIsEditing(false);
+      setLogoFile(null);
+      setLogoPreview(null);
       alert('✅ Profil toko berhasil diperbarui!');
+      fetchProfile(); // Refresh to get new logo URL
     } catch (error) {
       console.error('Error updating profile:', error);
       alert(error.response?.data?.message || 'Gagal update profil');
@@ -239,6 +261,23 @@ const StoreProfile = () => {
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <h3 className="font-bold text-gray-900 mb-6">Edit Profil Toko</h3>
           <div className="space-y-4">
+            {/* Logo Upload */}
+            <div className="flex flex-col items-center mb-6">
+              <div className="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 overflow-hidden mb-3">
+                {logoPreview || store.logo ? (
+                  <img src={logoPreview || store.logo} alt="Logo" className="w-full h-full object-cover" />
+                ) : (
+                  <Store className="text-gray-400" size={48} />
+                )}
+              </div>
+              <label className="cursor-pointer bg-primary text-white px-4 py-2 rounded-lg hover:bg-yellow-600 font-medium text-sm">
+                <Image className="inline mr-2" size={16} />
+                {store.logo || logoPreview ? 'Ganti Logo' : 'Upload Logo'}
+                <input type="file" accept="image/*" onChange={handleLogoChange} className="hidden" />
+              </label>
+              <p className="text-xs text-gray-500 mt-2">PNG, JPG, atau JPEG (Max. 2MB)</p>
+            </div>
+            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Nama Toko *</label>

@@ -42,8 +42,8 @@ const Login = () => {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md border border-gray-100">
         <div className="text-center mb-8">
-          <div className="flex justify-center mb-4">
-            <img src="/logo.png" alt="Kriya Quest" className="w-24 h-24 rounded-full object-cover" />
+          <div className="text-center mb-8">
+            <img src="/logo1.png" alt="Kriya Quest" className="w-32 h-32 mx-auto object-contain" />
           </div>
           <h1 className="text-3xl font-bold text-primary mb-2">Kriya-Quest</h1>
           <p className="text-gray-500">Masuk ke Dashboard</p>

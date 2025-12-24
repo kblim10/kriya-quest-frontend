@@ -12,6 +12,7 @@ import InviteManagement from './pages/admin/InviteManagement';
 import UserManagement from './pages/admin/UserManagement';
 import MyOrders from './pages/customer/MyOrders';
 import OrderConfirm from './pages/customer/OrderConfirm';
+import OrderDetail from './pages/customer/OrderDetail';
 import Profile from './pages/customer/Profile';
 import FAQ from './pages/customer/FAQ';
 
@@ -76,6 +77,7 @@ function App() {
         </ProtectedRoute>
       }>
         <Route path="orders" element={<MyOrders />} />
+        <Route path="orders/:orderId" element={<OrderDetail />} />
         <Route path="orders/:orderId/confirm" element={<OrderConfirm />} />
         <Route path="profile" element={<Profile />} />
         <Route path="faq" element={<FAQ />} />

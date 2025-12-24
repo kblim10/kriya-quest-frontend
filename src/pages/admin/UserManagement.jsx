@@ -16,12 +16,14 @@ const UserManagement = () => {
     try {
       setLoading(true);
       const response = await api.get('/admin/users');
-      const userData = response.data.data;
+      console.log('User response:', response.data); // Debug log
+      // Backend returns {success: true, data: {users: [...], pagination: {...}}}
+      const userData = response.data.data?.users || response.data.data;
       // Ensure users is always an array
       setUsers(Array.isArray(userData) ? userData : []);
     } catch (error) {
       console.error('Error fetching users:', error);
-      alert('Gagal memuat data users');
+      alert('Gagal memuat data users: ' + (error.response?.data?.message || error.message));
       setUsers([]); // Set empty array on error
     } finally {
       setLoading(false);

@@ -29,3 +29,6 @@ dist-ssr
 .env.production
 node_modules
 .vercel
+
+# Local Netlify folder
+.netlify

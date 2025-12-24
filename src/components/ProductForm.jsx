@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X, Image as ImageIcon, Edit2 } from 'lucide-react';
 
 const ProductForm = ({ onClose, onSubmit, initialData }) => {
   const [formData, setFormData] = useState({
@@ -9,6 +9,9 @@ const ProductForm = ({ onClose, onSubmit, initialData }) => {
     category: '',
     description: ''
   });
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState(null);
+  const [isEditingImage, setIsEditingImage] = useState(false);
 
   useEffect(() => {
     if (initialData) {
@@ -19,6 +22,9 @@ const ProductForm = ({ onClose, onSubmit, initialData }) => {
         category: initialData.category || '',
         description: initialData.description || ''
       });
+      if (initialData.imageUrl) {
+        setImagePreview(initialData.imageUrl);
+      }
     }
   }, [initialData]);
 
@@ -27,9 +33,30 @@ const ProductForm = ({ onClose, onSubmit, initialData }) => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        alert('Ukuran file maksimal 2MB');
+        return;
+      }
+      setImageFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setImagePreview(reader.result);
+      };
+      reader.readAsDataURL(file);
+      setIsEditingImage(false);
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    const submitData = { ...formData };
+    if (imageFile) {
+      submitData.image = imageFile;
+    }
+    onSubmit(submitData);
   };
 
   return (
@@ -84,6 +111,64 @@ const ProductForm = ({ onClose, onSubmit, initialData }) => {
                 placeholder="0"
                 required
               />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Foto Produk {!initialData && '*'}
+            </label>
+            <div className="flex flex-col items-center">
+              <div className="w-full h-48 bg-gray-100 rounded-lg flex items-center justify-center border-2 border-dashed border-gray-300 overflow-hidden mb-3 relative group">
+                {imagePreview ? (
+                  <>
+                    <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                    {initialData && !isEditingImage && (
+                      <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingImage(true)}
+                          className="bg-white text-gray-900 px-4 py-2 rounded-lg font-medium flex items-center gap-2"
+                        >
+                          <Edit2 size={16} />
+                          Ganti Foto
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-center">
+                    <ImageIcon className="mx-auto text-gray-400" size={48} />
+                    <p className="text-sm text-gray-500 mt-2">Preview foto produk</p>
+                  </div>
+                )}
+              </div>
+              {(!initialData || !imagePreview || isEditingImage) && (
+                <>
+                  <label className="cursor-pointer bg-primary text-white px-4 py-2 rounded-lg hover:bg-yellow-600 font-medium text-sm w-full text-center">
+                    {imagePreview ? 'Pilih Foto Lain' : 'Pilih Foto'}
+                    <input 
+                      type="file" 
+                      accept="image/*" 
+                      onChange={handleImageChange}
+                      className="hidden" 
+                    />
+                  </label>
+                  {isEditingImage && (
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingImage(false)}
+                      className="mt-2 text-sm text-gray-600 hover:text-gray-900"
+                    >
+                      Batal Ganti Foto
+                    </button>
+                  )}
+                </>
+              )}
+              <p className="text-xs text-gray-500 mt-2">
+                PNG, JPG, atau JPEG (Max. 2MB)
+                {initialData && !isEditingImage && ' - Hover untuk ganti'}
+              </p>
             </div>
           </div>
 

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ordersAPI, ORDER_STATUS, STATUS_DISPLAY } from '../services/api';
 import { Eye, Download, X, Package, User, Calendar, DollarSign, MapPin, Truck, CheckCircle2 } from 'lucide-react';
+import { generateInvoicePDF } from '../utils/pdfGenerator';
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
@@ -49,8 +50,12 @@ const Orders = () => {
   };
 
   const handleDownloadInvoice = (order) => {
-    // Simulasi download invoice
-    alert(`Downloading invoice untuk pesanan ${order.id}...\nFitur ini akan terhubung ke backend untuk generate PDF.`);
+    try {
+      generateInvoicePDF(order);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert('Gagal generate PDF. Silakan coba lagi.');
+    }
   };
 
   const handleUpdateStatus = (order) => {
@@ -60,27 +65,76 @@ const Orders = () => {
   };
 
   const submitStatusUpdate = async () => {
-    if (!selectedStatus) return;
+    if (!selectedStatus) {
+      alert('Pilih status terlebih dahulu!');
+      return;
+    }
+    
+    // Validate resi for shipped status
+    if (selectedStatus === ORDER_STATUS.SHIPPED && !trackingNumber) {
+      alert('Nomor resi wajib diisi untuk status Shipped!');
+      return;
+    }
+    
+    if (selectedStatus === ORDER_STATUS.SHIPPED && !courierName) {
+      alert('Nama kurir wajib diisi untuk status Shipped!');
+      return;
+    }
     
     try {
       const updateData = {
-        status: selectedStatus,
-        resiNumber: trackingNumber || undefined,
-        courierName: courierName || undefined
+        status: selectedStatus
       };
+      
+      if (trackingNumber) {
+        updateData.resiNumber = trackingNumber;
+      }
+      
+      if (courierName) {
+        updateData.courierName = courierName;
+      }
       
       await ordersAPI.updateStatus(updateStatusModal._id, updateData);
       alert('✅ Status berhasil diupdate! WhatsApp notification telah terkirim ke pembeli.');
-      
       fetchOrders();
       setUpdateStatusModal(null);
       setTrackingNumber('');
       setCourierName('');
+      setSelectedStatus('');
     } catch (error) {
       console.error('Error updating status:', error);
-      alert(error.response?.data?.message || 'Gagal update status');
+      const errorMsg = error.response?.data?.message || error.message || 'Gagal update status. Coba lagi.';
+      alert('❌ ' + errorMsg);
     }
   };
+
+  // Get available next statuses based on current status
+  const getNextStatuses = (currentStatus, shippingMethod) => {
+    const statusFlow = {
+      'pending': [
+        { value: ORDER_STATUS.PROCESSING, label: 'Processing - Sedang Dikemas' },
+        { value: ORDER_STATUS.CANCELLED, label: 'Cancelled - Dibatalkan' }
+      ],
+      'processing': shippingMethod === 'courier' 
+        ? [
+            { value: ORDER_STATUS.SHIPPED, label: 'Shipped - Dikirim via Kurir' },
+            { value: ORDER_STATUS.CANCELLED, label: 'Cancelled - Dibatalkan' }
+          ]
+        : [
+            { value: ORDER_STATUS.READY_FOR_PICKUP, label: 'Ready for Pickup - Siap Diambil' },
+            { value: ORDER_STATUS.CANCELLED, label: 'Cancelled - Dibatalkan' }
+          ],
+      'shipped': [
+        // Completed hanya dari customer, bukan craftsman
+      ],
+      'ready_for_pickup': [
+        // Completed hanya dari customer saat pickup
+      ]
+    };
+    
+    return statusFlow[currentStatus] || [];
+  };
+
   const getStatusColor = (status) => {
     switch (status) {
       case 'waiting_confirmation': return 'bg-orange-100 text-orange-700 border-orange-200';
@@ -147,7 +201,7 @@ const Orders = () => {
                     <span className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(order.status)}`}>
                       {STATUS_DISPLAY[order.status] || order.status}
                     </span>
-                    {order.shippingMethod && (
+                    {order.shippingMethod && (order.status === 'shipped' || order.status === 'ready_for_pickup' || order.status === 'completed') && (
                       <p className="text-xs text-gray-500 mt-1">
                         {order.shippingMethod === 'courier' ? '🚚 Kurir' : '🏪 Pickup'}
                       </p>
@@ -162,7 +216,7 @@ const Orders = () => {
                       >
                         <Eye size={18} />
                       </button>
-                      {order.status !== 'completed' && order.status !== 'cancelled' && (
+                      {order.status !== 'completed' && order.status !== 'cancelled' && order.status !== 'waiting_confirmation' && (
                         <button 
                           onClick={() => handleUpdateStatus(order)}
                           className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" 
@@ -239,6 +293,62 @@ const Orders = () => {
                 </div>
               </div>
 
+              {/* Shipping Info */}
+              {viewOrder.shippingMethod && (
+                <div>
+                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                    <Truck size={18} />
+                    Informasi Pengiriman
+                  </h4>
+                  <div className="bg-gray-50 p-4 rounded-lg space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-gray-500">Metode:</span>
+                      <span className="font-medium text-gray-900">
+                        {viewOrder.shippingMethod === 'courier' ? '🚚 Kurir' : '🏪 Pickup di Toko'}
+                      </span>
+                    </div>
+                    {viewOrder.shippingMethod === 'courier' && viewOrder.shippingAddress && (
+                      <>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">Penerima:</span>
+                          <span className="font-medium text-gray-900">{viewOrder.shippingAddress.recipientName || 'N/A'}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-500">No. HP:</span>
+                          <span className="font-medium text-gray-900">{viewOrder.shippingAddress.phone || 'N/A'}</span>
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <span className="text-gray-500">Alamat:</span>
+                          <span className="font-medium text-gray-900 text-sm">
+                            {viewOrder.shippingAddress.fullAddress}, {viewOrder.shippingAddress.district}, {viewOrder.shippingAddress.postalCode}
+                          </span>
+                        </div>
+                      </>
+                    )}
+                    {viewOrder.status === 'shipped' && (
+                      <>
+                        <div className="border-t border-gray-200 pt-2 mt-2">
+                          <div className="flex justify-between">
+                            <span className="text-gray-500">Ekspedisi:</span>
+                            <span className="font-bold text-primary">{viewOrder.courierName || 'Belum diisi'}</span>
+                          </div>
+                          <div className="flex justify-between mt-2">
+                            <span className="text-gray-500">No. Resi:</span>
+                            <span className="font-mono font-bold text-blue-600">{viewOrder.resiNumber || 'Belum diisi'}</span>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                    {viewOrder.shippingAddress?.notes && (
+                      <div className="flex flex-col gap-1 pt-2 border-t border-gray-200">
+                        <span className="text-gray-500">Catatan:</span>
+                        <span className="text-gray-700 text-sm italic">{viewOrder.shippingAddress.notes}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* Order Items */}
               <div>
                 <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
@@ -310,46 +420,74 @@ const Orders = () => {
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Status Baru</label>
-                <select
-                  value={selectedStatus}
-                  onChange={(e) => setSelectedStatus(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
-                >
-                  <option value="">Pilih Status</option>
-                  <option value={ORDER_STATUS.PENDING}>Pending - Siap Diproses</option>
-                  <option value={ORDER_STATUS.PROCESSING}>Processing - Sedang Dikemas</option>
-                  <option value={ORDER_STATUS.SHIPPED}>Shipped - Dikirim via Kurir</option>
-                  <option value={ORDER_STATUS.READY_FOR_PICKUP}>Ready for Pickup - Siap Diambil</option>
-                  <option value={ORDER_STATUS.COMPLETED}>Completed - Selesai</option>
-                  <option value={ORDER_STATUS.CANCELLED}>Cancelled - Dibatalkan</option>
-                </select>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Status Saat Ini</label>
+                <div className="px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
+                  <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(updateStatusModal.status)}`}>
+                    {STATUS_DISPLAY[updateStatusModal.status]}
+                  </span>
+                </div>
               </div>
 
-              {(selectedStatus === ORDER_STATUS.SHIPPED) && (
-                <>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Nama Kurir</label>
-                    <input
-                      type="text"
-                      value={courierName}
-                      onChange={(e) => setCourierName(e.target.value)}
-                      placeholder="Contoh: JNE REG, Si Cepat, Anteraja"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
-                    />
+              {/* Only show status selector if there are next statuses available */}
+              {getNextStatuses(updateStatusModal.status, updateStatusModal.shippingMethod).length > 0 && (
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Status Selanjutnya</label>
+                  <select
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  >
+                    <option value="">Pilih Status</option>
+                    {getNextStatuses(updateStatusModal.status, updateStatusModal.shippingMethod).map((status) => (
+                      <option key={status.value} value={status.value}>{status.label}</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Show final status info */}
+              {getNextStatuses(updateStatusModal.status, updateStatusModal.shippingMethod).length === 0 && (
+                  <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <p className="text-sm text-blue-700">
+                      <strong>ℹ️ Status Sudah Final</strong>
+                    </p>
+                    <p className="text-xs text-blue-600 mt-1">
+                      Pesanan menunggu konfirmasi penerimaan dari pembeli. Status akan otomatis berubah menjadi "Completed" setelah pembeli konfirmasi barang sudah diterima.
+                    </p>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Nomor Resi</label>
-                    <input
-                      type="text"
-                      value={trackingNumber}
-                      onChange={(e) => setTrackingNumber(e.target.value)}
-                      placeholder="Contoh: JNE1234567890"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">Opsional: Isi jika sudah ada resi</p>
+                )}
+
+              {/* Show shipping info for shipped orders */}
+              {updateStatusModal.status === 'shipped' && updateStatusModal.courierName && (
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-purple-900 mb-2 flex items-center gap-2">
+                    📦 Informasi Pengiriman
+                  </h4>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <span className="text-purple-600">Ekspedisi:</span>
+                      <span className="font-bold text-purple-900">{updateStatusModal.courierName}</span>
+                    </div>
+                    {updateStatusModal.resiNumber && (
+                      <div className="flex justify-between">
+                        <span className="text-purple-600">No. Resi:</span>
+                        <span className="font-mono font-bold text-purple-900">{updateStatusModal.resiNumber}</span>
+                      </div>
+                    )}
                   </div>
-                </>
+                </div>
+              )}
+
+              {/* Show shipping info for ready_for_pickup orders */}
+              {updateStatusModal.status === 'ready_for_pickup' && (
+                <div className="bg-cyan-50 border border-cyan-200 rounded-lg p-4">
+                  <h4 className="font-semibold text-cyan-900 mb-2 flex items-center gap-2">
+                    🏪 Pesanan Siap Diambil
+                  </h4>
+                  <p className="text-sm text-cyan-700">
+                    Pesanan sudah siap untuk diambil di toko. Menunggu pembeli untuk pickup dan konfirmasi penerimaan.
+                  </p>
+                </div>
               )}
 
               <div className="bg-blue-50 p-3 rounded-lg">

@@ -1,10 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Mail, Phone, MapPin, Edit2, Trash2, Plus, Save } from 'lucide-react';
+import { authAPI } from '../../services/api';
 
 const Profile = () => {
-  const [profile, setProfile] = useState({ name: '', email: '', phone: '', gameUsername: '' });
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const [profile, setProfile] = useState({ 
+    name: user.name || '', 
+    email: user.email || '', 
+    phone: user.phone || '', 
+    gameUsername: user.gameUsername || user.name?.toLowerCase().replace(/\s/g, '_') || 'user',
+    totalOrders: 0,
+    totalSpending: 0
+  });
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [editedProfile, setEditedProfile] = useState({ ...profile });
+
+  useEffect(() => {
+    // Update profile when user data changes
+    const userData = JSON.parse(localStorage.getItem('user') || '{}');
+    setProfile({
+      name: userData.name || '', 
+      email: userData.email || '', 
+      phone: userData.phone || '', 
+      gameUsername: userData.gameUsername || userData.name?.toLowerCase().replace(/\s/g, '_') || 'user',
+      totalOrders: userData.totalOrders || 0,
+      totalSpending: userData.totalSpending || 0
+    });
+    setEditedProfile({
+      name: userData.name || '', 
+      email: userData.email || '', 
+      phone: userData.phone || '', 
+      gameUsername: userData.gameUsername || userData.name?.toLowerCase().replace(/\s/g, '_') || 'user',
+      totalOrders: userData.totalOrders || 0,
+      totalSpending: userData.totalSpending || 0
+    });
+  }, []);
   const [addresses, setAddresses] = useState([]);
   const [isAddingAddress, setIsAddingAddress] = useState(false);
   const [newAddress, setNewAddress] = useState({
@@ -36,8 +66,8 @@ const Profile = () => {
     setIsAddingAddress(false);
     setNewAddress({
       label: '',
-      recipient: dummyCustomer.name,
-      phone: dummyCustomer.phone,
+      recipient: profile.name,
+      phone: profile.phone,
       address: '',
       district: '',
       city: 'Bandar Lampung',
@@ -64,14 +94,14 @@ const Profile = () => {
   };
 
   return (
-    <div>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">Profil Saya</h1>
-        <p className="text-gray-500">Kelola informasi profil dan alamat pengiriman</p>
+    <div className="max-w-4xl mx-auto">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Profil Saya</h1>
+        <p className="text-sm sm:text-base text-gray-500">Kelola informasi profil dan alamat pengiriman</p>
       </div>
 
       {/* Profile Info */}
-      <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
+      <div className="bg-white rounded-xl border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
         <div className="flex justify-between items-center mb-6">
           <h3 className="font-bold text-gray-900">Informasi Pribadi</h3>
           {!isEditingProfile && (
@@ -87,17 +117,17 @@ const Profile = () => {
 
         {!isEditingProfile ? (
           <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              <div className="w-20 h-20 bg-primary/20 rounded-full flex items-center justify-center">
-                <span className="text-3xl text-primary font-bold">{profile.name.charAt(0)}</span>
+            <div className="flex items-center gap-3 sm:gap-4">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-primary/20 rounded-full flex items-center justify-center flex-shrink-0">
+                <span className="text-2xl sm:text-3xl text-primary font-bold">{profile.name.charAt(0)}</span>
               </div>
-              <div>
-                <h4 className="text-xl font-bold text-gray-900">{profile.name}</h4>
-                <p className="text-sm text-gray-500">@{profile.gameUsername}</p>
+              <div className="min-w-0 flex-1">
+                <h4 className="text-lg sm:text-xl font-bold text-gray-900 truncate">{profile.name}</h4>
+                <p className="text-xs sm:text-sm text-gray-500 truncate">@{profile.gameUsername}</p>
               </div>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pt-4">
               <div className="flex items-center gap-3">
                 <Mail className="text-gray-400" size={20} />
                 <div>
@@ -142,9 +172,12 @@ const Profile = () => {
                 <input
                   type="email"
                   value={editedProfile.email}
-                  onChange={(e) => setEditedProfile({...editedProfile, email: e.target.value})}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed"
+                  disabled
+                  readOnly
+                  title="Email tidak dapat diubah"
                 />
+                <p className="text-xs text-gray-500 mt-1">Email tidak dapat diubah</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">No. HP</label>
@@ -238,7 +271,7 @@ const Profile = () => {
                 required
               ></textarea>
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Kecamatan</label>
                 <input
